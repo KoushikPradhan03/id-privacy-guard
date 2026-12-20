@@ -42,7 +42,10 @@ def detect_qr_boxes(img: np.ndarray) -> list[Box]:
 
 def detect_face_boxes(img: np.ndarray) -> list[Box]:
     """Optional: face photos via OpenCV's bundled Haar cascade (best effort).
-    Returns [] if the cascade file is not available."""
+    Returns [] if face detection is not available in this OpenCV build
+    (OpenCV 5 moved CascadeClassifier out of the main package)."""
+    if not hasattr(cv2, "CascadeClassifier"):
+        return []
     path = getattr(getattr(cv2, "data", None), "haarcascades", "") + "haarcascade_frontalface_default.xml"
     cascade = cv2.CascadeClassifier(path)
     if cascade.empty():

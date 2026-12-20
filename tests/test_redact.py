@@ -6,7 +6,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from idguard.pipeline import detect_image, redact_array
-from idguard.redact import detect_qr_boxes, redact_image
+from idguard.redact import detect_face_boxes, detect_qr_boxes, redact_image
 from idguard.stamp import stamp_image, stamp_text
 from idguard.validators import verhoeff_check_digit
 
@@ -74,3 +74,8 @@ def test_end_to_end_aadhaar_is_gone_after_redaction():
     x0, y0, x1, y1 = before[0].box
     assert (out[y0 + 5:y1 - 5, x0 + 5:x1 - 5].mean()) < 60          # box is (nearly) black
     assert detect_image(out, engine=ENGINE, angles=(0,)) == []      # number cannot be read back
+
+
+def test_face_detection_degrades_gracefully_without_cascade(monkeypatch):
+    monkeypatch.delattr(cv2, "CascadeClassifier", raising=False)    # simulate OpenCV 5
+    assert detect_face_boxes(white()) == []

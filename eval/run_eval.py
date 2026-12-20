@@ -17,9 +17,12 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from idguard.detectors import Match  # noqa: E402
 from idguard.pipeline import DEFAULT_ANGLES, detect_file  # noqa: E402
+from idguard.preprocess import load_image  # noqa: E402
+from idguard.redact import detect_qr_boxes  # noqa: E402
 
-FIELDS = ["aadhaar", "pan", "phone", "dob"]
+FIELDS = ["aadhaar", "pan", "phone", "dob", "qr"]
 
 
 def inter_area(a, b):
@@ -52,6 +55,7 @@ def main():
     for n, rec in enumerate(records, 1):
         preds = detect_file(str(data / rec["file"]), engine=args.engine,
                             angles=(0,) if args.no_rotate else DEFAULT_ANGLES)
+        preds += [Match("qr", "", box) for box in detect_qr_boxes(load_image(str(data / rec["file"])))]
         gts = [l for l in rec["labels"] if l["field"] in FIELDS]
         for noise in (rec["noise"], "ALL"):
             for f in FIELDS:

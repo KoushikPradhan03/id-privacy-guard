@@ -64,6 +64,9 @@ if result:
     else:
         st.warning("Nothing sensitive was detected. Check the file yourself before sharing it. "
                    "Try Thorough mode if the photo is tilted.")
+    if mask_faces and not result.report.faces:
+        st.info("No face was masked. Face detection is experimental and may be unavailable "
+                "in this OpenCV version, or no face was found.")
     left, right = st.columns(2)
     if st.session_state.get("original"):
         left.subheader("Before")

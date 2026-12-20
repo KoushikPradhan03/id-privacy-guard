@@ -111,21 +111,13 @@ def draw_value(draw, labels, field, text, xy, font, fill=(20, 20, 20)):
     labels.append({"field": field, "value": text, "box": [x0, y0, x1, y1]})
 
 
-def fake_qr(draw, box, rng):
+def paste_qr(img, box, rng):
+    """Paste a REAL (decodable) QR code with a fake payload into `box`."""
     x0, y0, x1, y1 = box
-    n = 25
-    cell = (x1 - x0) // n
-    draw.rectangle(box, fill="white", outline="black")
-    for i in range(n):
-        for j in range(n):
-            if rng.random() < 0.5:
-                draw.rectangle([x0 + i * cell, y0 + j * cell,
-                                x0 + (i + 1) * cell - 1, y0 + (j + 1) * cell - 1], fill="black")
-    for cx, cy in ((x0, y0), (x1 - 7 * cell, y0), (x0, y1 - 7 * cell)):
-        draw.rectangle([cx, cy, cx + 7 * cell, cy + 7 * cell], fill="white", outline="black")
-        draw.rectangle([cx + cell, cy + cell, cx + 6 * cell, cy + 6 * cell], fill="black")
-    labels_box = [x0, y0, x1, y1]
-    return labels_box
+    payload = "SYNTHETIC-" + "".join(rng.choices(string.ascii_uppercase + string.digits, k=24))
+    qr = cv2.QRCodeEncoder.create().encode(payload)
+    qr = cv2.resize(qr, (x1 - x0, y1 - y0), interpolation=cv2.INTER_NEAREST)
+    img.paste(Image.fromarray(qr).convert("RGB"), (x0, y0))
 
 
 def fake_photo(draw, box):
@@ -153,7 +145,7 @@ def draw_aadhaar_card(rng, fonts):
         d.text((270, 285), "Mobile:", font=fonts.r(28), fill=(60, 60, 60))
         draw_value(d, labels, "phone", fake_phone(rng), (400, 285), fonts.r(28))
     qr_box = [620, 100, 800, 280]
-    fake_qr(d, qr_box, rng)
+    paste_qr(img, qr_box, rng)
     labels.append({"field": "qr", "value": "", "box": qr_box})
     labels.append({"field": "photo", "value": "", "box": [30, 110, 230, 350]})
     draw_value(d, labels, "aadhaar", fake_aadhaar(rng), (230, 400), fonts.b(54))
