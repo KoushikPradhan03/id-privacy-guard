@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "faker"]
+app = ["streamlit"]
 tesseract = ["pytesseract"]
 
 [project.scripts]
