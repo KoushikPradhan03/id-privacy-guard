@@ -1,0 +1,6 @@
+numpy
+opencv-python
+pillow
+pymupdf
+rapidocr-onnxruntime
+streamlit
